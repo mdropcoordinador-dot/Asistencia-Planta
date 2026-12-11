@@ -101,9 +101,22 @@ function now(){return Date.now()+S.off}
 function hm(ms){var d=new Date(ms);return d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 function dur(min){min=Math.max(0,Math.round(min));var h=Math.floor(min/60),m=min%60;return h?h+' h '+(m<10?'0':'')+m+' min':m+' min'}
 
+/* Identificador del teléfono: un código al azar, creado una sola vez en este navegador.
+   No guarda la clave ni el nombre: solo sirve para reconocer el aparato. */
+function idTelefono(){
+  try{
+    var d=localStorage.getItem('maqDisp');
+    if(!d){
+      d='D-'+Math.random().toString(36).slice(2,8).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+      localStorage.setItem('maqDisp',d);
+    }
+    return d;
+  }catch(e){return ''}   // incógnito o datos bloqueados: va vacío y queda la nota en el Excel
+}
+
 /* Llama al script de Google y devuelve una promesa con los datos */
 function api(datos){
-  datos.clave=CLAVE_APP;datos.pin=S.pin;datos.op=S.op;
+  datos.clave=CLAVE_APP;datos.pin=S.pin;datos.op=S.op;datos.disp=idTelefono();
   return fetch(URL_SCRIPT,{method:'POST',redirect:'follow',
       headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos)})
     .then(function(r){return r.json()})
