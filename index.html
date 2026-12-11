@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Asistencia planta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--v:#1F3864;--acc:#3B6FD8;--vl:#E8EEFA;--ink:#16213A;--mu:#5B667A;--ok:#2D8550;--okl:#E3F2E8;--no:#C0392B;--nol:#FFF1EF;--am:#9A6A0C;--aml:#FBF1DD;--bg:#EEF1F6;--line:#DCE2EC}
+*{box-sizing:border-box}body{margin:0;font-family:'Inter',Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+header{background:var(--v);color:#fff;padding:16px 18px}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px}header p{margin:4px 0 0;font-size:14px;opacity:.85}
+main{padding:14px;max-width:560px;margin:0 auto}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:18px;font-family:inherit;font-size:18px;font-weight:600;margin-top:10px;cursor:pointer}
+.pri{background:var(--acc);color:#fff}.okb{background:var(--ok);color:#fff}.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}.gh{background:transparent;color:var(--mu);font-weight:400;font-size:16px}
+.btn:disabled{background:#B8C4DA;color:#fff;border-color:#B8C4DA;cursor:default}
+.chip{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.fuera{background:#EEF1F6;color:var(--mu)}.dentro{background:var(--okl);color:var(--ok)}.almuerzo{background:var(--aml);color:var(--am)}.debe{background:var(--nol);color:var(--no)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat{background:var(--vl);border-radius:12px;padding:12px}.stat small{display:block;color:var(--mu);font-size:13px}.stat span{font-size:24px;font-weight:700;color:var(--v)}
+.stat.rojo{background:var(--nol)}.stat.rojo span{color:var(--no)}
+/* ===== teclado de la clave ===== */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px;font-size:19px;font-weight:600;cursor:pointer}
+.card:active{background:var(--vl)}
+.pinBox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 16px;text-align:center}
+.pinBox h2{margin:0 0 4px}.pinBox .sub{margin-bottom:16px}
+.pinPuntos{display:flex;gap:12px;justify-content:center;margin:18px 0 22px}
+.pinPuntos i{width:16px;height:16px;border-radius:50%;background:#D7DEEA;display:block}
+.pinPuntos i.on{background:var(--acc)}
+.teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.teclas button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:18px 0;font-family:inherit;font-size:26px;font-weight:600;color:var(--ink);cursor:pointer}
+.teclas button:active{background:var(--vl)}
+.teclas button.aux{font-size:17px;font-weight:500;color:var(--mu)}
+/* ===== cámara en vivo ===== */
+.camWrap{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#000;min-height:220px;display:flex;align-items:center;justify-content:center}
+.camWrap video,.camWrap img{width:100%;display:block}
+.camWrap .aviso{color:#fff;font-size:15px;padding:30px 20px;text-align:center;line-height:1.5}
+.shot{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.45);
+  position:absolute;bottom:14px;left:50%;transform:translateX(-50%);cursor:pointer;padding:0}
+.shot:active{transform:translateX(-50%) scale(.93)}
+.msg{padding:14px;border-radius:12px;margin-top:12px;font-size:16px}.msg.err{background:var(--nol);color:var(--no)}.msg.ok{background:var(--okl);color:var(--ok)}
+.msg.esp{background:var(--aml);color:var(--am)}
+.hide{display:none}#pEstado{margin-top:10px}h2{margin:6px 0 2px;font-size:22px;font-weight:700;color:var(--v)}.sub{color:var(--mu);font-size:14px;margin:0}
+</style></head>
+<body>
+<header style="display:flex;align-items:center;gap:12px"><img src="data:image/jpeg;base64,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" alt="MaquilaDrop Labs" style="width:44px;height:48px;border-radius:10px;object-fit:cover;flex:none"><div><h1>Asistencia planta</h1><p id="reloj">Cargando…</p></div></header>
+<main>
+
+<!-- ===== 1. NOMBRE ===== -->
+<section id="vLista">
+  <h2>¿Quién eres?</h2>
+  <p class="sub" style="margin-bottom:12px">Toca tu nombre</p>
+  <div id="lista"><p class="sub">Cargando…</p></div>
+</section>
+
+<!-- ===== 2. CLAVE ===== -->
+<section id="vPin" class="hide">
+  <div class="pinBox">
+    <h2 id="pinNombre"></h2>
+    <p class="sub">Escribe tu clave</p>
+    <div class="pinPuntos" id="puntos"></div>
+    <div class="teclas" id="teclas"></div>
+  </div>
+  <div id="pinMsg"></div>
+  <button class="btn gh" id="otroNombre">← No soy yo</button>
+</section>
+
+<!-- ===== 3. MARCACIÓN ===== -->
+<section id="vPersona" class="hide">
+  <h2 id="pNombre"></h2><p class="sub" id="pEstado"></p>
+  <div class="stats" id="pStats"></div>
+  <div id="pAcciones"></div>
+  <div id="pFoto" class="hide">
+    <p class="sub" id="pTipo" style="margin-top:12px;font-weight:700"></p>
+    <div class="camWrap" id="camWrap">
+      <video id="vid" autoplay playsinline muted></video>
+      <button class="shot hide" id="disparar" title="Tomar foto"></button>
+      <img id="shot" class="hide" alt="">
+      <div class="aviso hide" id="camAviso"></div>
+    </div>
+    <button class="btn sec hide" id="repetir">Repetir foto</button>
+    <div id="pGps"></div>
+    <button class="btn okb hide" id="guardar">Guardar marca</button>
+  </div>
+  <div id="pMsg"></div>
+  <button class="btn gh" id="volver">← Salir</button>
+</section>
+</main>
+<script>
+/* =====================================================================
+   CONFIGURACIÓN · solo se tocan estas dos líneas
+   ===================================================================== */
+var URL_SCRIPT = 'PEGUE_AQUI_LA_URL_QUE_TERMINA_EN_/exec';
+var CLAVE_APP  = 'planta2026';   // debe ser igual a la del Codigo.gs
+/* ===================================================================== */
+
+var LARGO_PIN = 4;   // cuántos números tiene la clave de cada operario
+
+var S={data:null,op:null,tipo:null,foto:null,gps:null,stream:null,off:0,busy:false,pin:'',entrando:false};
+var $=function(id){return document.getElementById(id)};
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function now(){return Date.now()+S.off}
+function hm(ms){var d=new Date(ms);return d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
+function dur(min){min=Math.max(0,Math.round(min));var h=Math.floor(min/60),m=min%60;return h?h+' h '+(m<10?'0':'')+m+' min':m+' min'}
+
+/* Llama al script de Google y devuelve una promesa con los datos */
+function api(datos){
+  datos.clave=CLAVE_APP;datos.pin=S.pin;datos.op=S.op;
+  return fetch(URL_SCRIPT,{method:'POST',redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(datos)})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j.ok)throw new Error(j.error);return j.data});
+}
+
+/* ===== 1. NOMBRE ===== */
+function cargarNombres(){
+  api({accion:'nombres'})
+    .then(function(ns){
+      if(!ns.length){$('lista').innerHTML='<p class="sub">No hay operarios activos.</p>';return}
+      var h='';ns.forEach(function(n,i){h+='<div class="card" data-i="'+i+'">'+esc(n)+'</div>'});
+      $('lista').innerHTML=h;
+      Array.prototype.forEach.call($('lista').querySelectorAll('.card'),function(c){
+        c.onclick=function(){escoger(ns[c.dataset.i])}})})
+    .catch(function(e){
+      $('lista').innerHTML='<div class="msg err">No se pudo cargar: '+esc((e&&e.message)||'revisa el internet')+
+        '<br><br><b>Toca aquí para reintentar</b></div>';
+      $('lista').onclick=function(){$('lista').onclick=null;$('lista').innerHTML='<p class="sub">Cargando…</p>';cargarNombres()}});
+}
+function escoger(n){
+  S.op=n;S.pin='';
+  $('pinNombre').textContent=n;
+  $('pinMsg').innerHTML='';
+  $('vLista').classList.add('hide');$('vPin').classList.remove('hide');
+  pintarPuntos();
+}
+$('otroNombre').onclick=function(){
+  if(S.entrando)return;
+  S.op=null;S.pin='';$('pinMsg').innerHTML='';
+  $('vPin').classList.add('hide');$('vLista').classList.remove('hide')};
+
+/* ===== 2. CLAVE ===== */
+function pintarPuntos(){
+  var h='';for(var i=0;i<LARGO_PIN;i++)h+='<i class="'+(i<S.pin.length?'on':'')+'"></i>';
+  $('puntos').innerHTML=h;
+}
+function tecla(n){
+  if(S.entrando)return;
+  if(n==='b'){S.pin=S.pin.slice(0,-1);$('pinMsg').innerHTML='';return pintarPuntos()}
+  if(n==='c'){S.pin='';$('pinMsg').innerHTML='';return pintarPuntos()}
+  if(S.pin.length>=LARGO_PIN)return;
+  S.pin+=n;pintarPuntos();
+  if(S.pin.length===LARGO_PIN)entrar();
+}
+function entrar(){
+  S.entrando=true;
+  $('pinMsg').innerHTML='<div class="msg esp">Verificando…</div>';
+  api({accion:'estado'})
+    .then(function(d){S.entrando=false;$('pinMsg').innerHTML='';
+      S.data=d;S.off=d.ahora-Date.now();S.op=d.yo;
+      $('vPin').classList.add('hide');$('vPersona').classList.remove('hide');persona(d.yo)})
+    .catch(function(e){S.entrando=false;S.pin='';pintarPuntos();
+      $('pinMsg').innerHTML='<div class="msg err">'+esc((e&&e.message)||'No se pudo conectar. Revisa el internet.')+'</div>'});
+}
+(function(){
+  var h='';['1','2','3','4','5','6','7','8','9'].forEach(function(n){h+='<button data-n="'+n+'">'+n+'</button>'});
+  h+='<button class="aux" data-n="c">Borrar</button><button data-n="0">0</button><button class="aux" data-n="b">←</button>';
+  $('teclas').innerHTML=h;pintarPuntos();
+  Array.prototype.forEach.call($('teclas').querySelectorAll('button'),function(b){b.onclick=function(){tecla(b.dataset.n)}});
+  cargarNombres();
+})();
+
+/* ===== 3. MARCACIÓN ===== */
+function chip(o){
+  if(o.estado==='dentro')return '<span class="chip dentro">Dentro desde '+hm(o.desde)+'</span>';
+  if(o.estado==='almuerzo'||o.estado==='desayuno'){var n=o.estado==='almuerzo'?'Almuerzo':'Desayuno',lim=o.estado==='almuerzo'?S.data.minAlm:o.desPerm;
+    var min=(now()-o.desde)/60000,x=min-lim;
+    return x>0?'<span class="chip debe">'+n+' · debe '+dur(x)+'</span>':'<span class="chip almuerzo">'+n+' '+dur(min)+' de '+lim+' min</span>'}
+  return '<span class="chip fuera">Fuera</span>'}
+function buscar(n){return S.data.ops.filter(function(o){return o.nombre===n})[0]}
+function persona(n,keep){var o=buscar(n);if(!o)return volver();S.op=n;
+  $('pNombre').textContent=n;
+  $('pEstado').innerHTML=chip(o);
+  var st='<div class="stat"><small>Turnos completos</small><span>'+o.turnos+'</span></div><div class="stat"><small>Extras acumuladas</small><span>'+dur(o.extrasMin)+'</span></div>';
+  if(o.debeMin>0)st+='<div class="stat rojo" style="grid-column:span 2"><small>Tiempo que debes en la quincena</small><span>'+dur(o.debeMin)+'</span></div>';
+  if(o.estado==='dentro'&&!o.desTomado)st+='<div class="stat" style="grid-column:span 2"><small>Desayuno de hoy</small><span>'+(o.desPerm>0?o.desPerm+' min':'No tienes (entraste después de las 7:59)')+'</span></div>';
+  $('pStats').innerHTML=st;
+  if(keep&&S.tipo)return;
+  var a='';o.acciones.forEach(function(t){a+='<button class="btn '+(t.indexOf('Salida a')===0?'sec':'pri')+'" data-t="'+t+'">Marcar '+t.toLowerCase()+'</button>'});
+  $('pAcciones').innerHTML=a;$('pFoto').classList.add('hide');$('pMsg').innerHTML='';S.tipo=null;S.foto=null;S.gps=null;cerrarCam();
+  Array.prototype.forEach.call($('pAcciones').querySelectorAll('button'),function(b){b.onclick=function(){elegir(b.dataset.t)}})}
+
+/* ===== CÁMARA EN VIVO — sin input de archivo, no hay forma de usar la galería ===== */
+function cerrarCam(){
+  if(S.stream){S.stream.getTracks().forEach(function(t){t.stop()});S.stream=null}
+  var v=$('vid');if(v)v.srcObject=null;
+}
+function abrirCam(){
+  S.foto=null;
+  $('shot').classList.add('hide');$('repetir').classList.add('hide');
+  $('camAviso').classList.add('hide');$('vid').classList.remove('hide');
+  $('camWrap').classList.remove('hide');
+  $('disparar').classList.add('hide');
+  refrescarBoton();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    return camError('Este navegador no permite abrir la cámara.<br>Abre el link en Chrome o Safari, no dentro de WhatsApp ni Facebook.')}
+  var intento=function(constraints,esSegundo){
+    navigator.mediaDevices.getUserMedia(constraints)
+      .then(function(st){
+        S.stream=st;var v=$('vid');v.srcObject=st;
+        v.onloadedmetadata=function(){v.play().catch(function(){});listoParaDisparar()};
+        setTimeout(listoParaDisparar,1500);
+      })
+      .catch(function(e){
+        if(!esSegundo){return intento({video:true,audio:false},true)}
+        var n=(e&&e.name)||'Error';
+        var ayuda=
+          n==='NotAllowedError' ? 'El permiso de cámara está bloqueado para esta página.<br>Toca el candado de la barra de direcciones y permite la cámara.' :
+          n==='NotFoundError'   ? 'Este equipo no tiene cámara disponible.' :
+          n==='NotReadableError'? 'Otra aplicación está usando la cámara. Ciérrala y reintenta.' :
+          n==='SecurityError'   ? 'El navegador bloqueó la cámara. Abre el link directamente en Chrome o Safari.' :
+          'No se pudo abrir la cámara.';
+        camError(ayuda+'<br><br><span style="opacity:.75;font-size:13px">Detalle: '+n+
+          ((e&&e.message)?' — '+esc(e.message):'')+'</span><br><br><b>Toca aquí para reintentar</b>');
+        $('camAviso').onclick=function(){$('camAviso').onclick=null;abrirCam()};
+      });
+  };
+  intento({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false},false);
+}
+function listoParaDisparar(){
+  if(!S.stream)return;
+  var v=$('vid');
+  if(v.videoWidth>0){$('disparar').classList.remove('hide')}
+  else{setTimeout(listoParaDisparar,500)}
+}
+function camError(txt){
+  cerrarCam();
+  $('vid').classList.add('hide');$('disparar').classList.add('hide');$('shot').classList.add('hide');
+  $('camAviso').classList.remove('hide');$('camAviso').innerHTML=txt;
+  refrescarBoton();
+}
+$('disparar').onclick=function(){
+  var v=$('vid');
+  if(!v.videoWidth){
+    $('pMsg').innerHTML='<div class="msg err">La cámara aún no carga la imagen. Espera un segundo y vuelve a tocar el botón.</div>';
+    return}
+  $('pMsg').innerHTML='';
+  var max=1000,w=v.videoWidth,h=v.videoHeight,k=Math.min(1,max/Math.max(w,h));
+  var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  var url=c.toDataURL('image/jpeg',0.6);
+  S.foto=url.split(',')[1];
+  cerrarCam();
+  $('vid').classList.add('hide');$('disparar').classList.add('hide');
+  $('shot').src=url;$('shot').classList.remove('hide');
+  $('repetir').classList.remove('hide');
+  refrescarBoton();
+};
+$('repetir').onclick=function(){$('shot').classList.add('hide');abrirCam()};
+
+/* ===== ubicación ===== */
+function pedirGps(){
+  if(!S.data||!S.data.pedirGps){return refrescarBoton()}
+  S.gps=null;refrescarBoton();
+  $('pGps').innerHTML='<div class="msg esp">Buscando tu ubicación…</div>';
+  if(!navigator.geolocation){$('pGps').innerHTML='<div class="msg err">Este teléfono no permite ubicación. Avisa a coordinación.</div>';return refrescarBoton()}
+  navigator.geolocation.getCurrentPosition(
+    function(p){
+      S.gps={lat:p.coords.latitude,lon:p.coords.longitude,prec:p.coords.accuracy};
+      $('pGps').innerHTML='<div class="msg ok">Ubicación lista · precisión ±'+Math.round(p.coords.accuracy)+' m</div>';
+      refrescarBoton()},
+    function(){
+      $('pGps').innerHTML='<div class="msg err">No se pudo obtener la ubicación. Activa el GPS, permite el acceso y <b>toca aquí</b> para reintentar.</div>';
+      $('pGps').onclick=function(){$('pGps').onclick=null;pedirGps()};
+      refrescarBoton()},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function refrescarBoton(){
+  var b=$('guardar');if(!b)return;
+  var faltaFoto=pideFoto(S.tipo)&&!S.foto;
+  var faltaGps=S.data&&S.data.pedirGps&&!S.gps;
+  b.classList.toggle('hide',faltaFoto);
+  b.disabled=S.busy||faltaFoto||faltaGps;
+  b.textContent=S.busy?'Guardando…':(faltaGps?'Esperando ubicación…':'Guardar marca');
+}
+function elegir(t){S.tipo=t;S.foto=null;$('pAcciones').innerHTML='';$('pFoto').classList.remove('hide');
+  $('pTipo').textContent='Vas a marcar: '+t;$('pMsg').innerHTML='';
+  if(pideFoto(t)){abrirCam()}
+  else{cerrarCam();$('camWrap').classList.add('hide');$('repetir').classList.add('hide');$('guardar').classList.remove('hide')}
+  pedirGps()}
+function pideFoto(t){return t==='Entrada'||t==='Salida'}
+
+$('guardar').onclick=function(){if(S.busy)return;
+  if(pideFoto(S.tipo)&&!S.foto){$('pMsg').innerHTML='<div class="msg err">Primero toma la foto del área.</div>';return}
+  if(S.data&&S.data.pedirGps&&!S.gps){$('pMsg').innerHTML='<div class="msg err">Falta la ubicación. Activa el GPS y vuelve a intentar.</div>';return}
+  S.busy=true;refrescarBoton();
+  var tipoEnviado=S.tipo;
+  api({accion:'marcar',tipo:S.tipo,foto:S.foto,gps:S.gps})
+    .then(function(d){S.busy=false;S.tipo=null;S.gps=null;S.foto=null;cerrarCam();S.data=d;S.off=d.ahora-Date.now();
+      persona(S.op);$('pMsg').innerHTML='<div class="msg ok">Listo: '+esc(tipoEnviado)+' a las '+hm(now())+'.</div>';setTimeout(volver,4000)})
+    .catch(function(e){S.busy=false;refrescarBoton();$('pMsg').innerHTML='<div class="msg err">'+esc(e.message||'No se pudo guardar. Intenta de nuevo.')+'</div>'})};
+
+/* Salir: borra la clave y vuelve al teclado */
+function volver(){if(S.busy)return;
+  S.op=null;S.tipo=null;S.foto=null;S.gps=null;S.data=null;S.pin='';cerrarCam();
+  $('pGps').innerHTML='';$('pMsg').innerHTML='';$('pinMsg').innerHTML='';
+  $('vPersona').classList.add('hide');$('vLista').classList.remove('hide');pintarPuntos()}
+$('volver').onclick=volver;
+
+document.addEventListener('visibilitychange',function(){if(document.hidden)cerrarCam();else if(S.tipo&&pideFoto(S.tipo)&&!S.foto)abrirCam()});
+
+setInterval(function(){var d=new Date(now());$('reloj').textContent=d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+' · '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  if(S.data&&S.op&&!S.busy){var o=buscar(S.op);if(o)$('pEstado').innerHTML=chip(o)}},1000);
+</script></body></html>
